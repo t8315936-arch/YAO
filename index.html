@@ -164,7 +164,7 @@
 
         .container {
             width: 100%;
-            max-width: 1280px;
+            max-width: 1680px;
             margin-left: auto;
             margin-right: auto;
             padding-left: 1rem;
@@ -195,7 +195,7 @@
 
         @media (min-width: 1024px) {
             .lg\:grid-cols-3 {
-                grid-template-columns: minmax(320px, 380px) minmax(0, 1fr) minmax(0, 1fr);
+                grid-template-columns: minmax(280px, 330px) minmax(0, 1fr) minmax(0, 1fr);
             }
 
             .lg\:col-span-1 {
@@ -867,6 +867,27 @@
             width: 100%;
         }
 
+        #resultCard {
+            width: 100%;
+        }
+
+        #resultContent > .grid {
+            grid-template-columns: minmax(32rem, 1fr) minmax(34rem, 1fr);
+            align-items: start;
+        }
+
+        #resultContent > .grid > div {
+            min-width: 0;
+        }
+
+        #resultContent > .grid > div:first-child table {
+            min-width: 34rem;
+        }
+
+        #resultContent > .grid > div:nth-child(2) table {
+            min-width: 36rem;
+        }
+
         #resultCard th,
         #resultCard td,
         #historyModal th,
@@ -939,6 +960,12 @@
 
         #cumulativeTable {
             min-width: 52rem;
+        }
+
+        @media (max-width: 1279px) {
+            #resultContent > .grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
 
         @media (max-width: 767px) {
@@ -1610,22 +1637,16 @@
             return getPlanUnit(plan, item) === 'weeks' ? '/周' : '/天';
         }
 
-        function roundReadingAmount(amount) {
-            return Math.max(Math.ceil(amount / 5) * 5, 5);
-        }
-
         function getDefaultDailyAmount(item, planCount) {
+            if (item.type === 'reading') {
+                return 5;
+            }
+
             if (item.type === 'listening' || item.type === 'speaking') {
                 return 1;
             }
 
-            const dailyAmount = Math.max(Math.ceil(item.remaining / planCount) || 1, 1);
-
-            if (item.type === 'reading') {
-                return roundReadingAmount(dailyAmount);
-            }
-
-            return dailyAmount;
+            return Math.max(Math.ceil(item.remaining / planCount) || 1, 1);
         }
 
         function getDefaultDailyAmountForSelectedItem(item, selectedHomework, totalDays) {
@@ -1637,9 +1658,11 @@
                 .filter(homeworkItem => homeworkItem.type === item.type)
                 .reduce((sum, homeworkItem) => sum + homeworkItem.remaining, 0);
 
-            const dailyAmount = Math.max(Math.ceil(sameTypeRemaining / totalDays) || 1, 1);
+            if (item.type === 'reading') {
+                return 5;
+            }
 
-            return item.type === 'reading' ? roundReadingAmount(dailyAmount) : dailyAmount;
+            return Math.max(Math.ceil(sameTypeRemaining / totalDays) || 1, 1);
         }
 
         function buildDailyHomework(selectedHomework, totalDays) {
